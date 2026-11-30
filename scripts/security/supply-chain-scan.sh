@@ -123,18 +123,20 @@ if ! jq -e '
 
   def trusted_bundled_package($packages; $entry):
     ($entry.key | split("/node_modules/")) as $path_parts |
-    ($path_parts | length) > 1 and
     ($path_parts[-1]) as $dependency_name |
     ($path_parts[0:-1] | join("/node_modules/")) as $owner_key |
     ($packages[$owner_key] // null) as $owner |
-    ($entry.value | type == "object") and
-    $entry.value.inBundle == true and
-    ($entry.value.version | type == "string") and
-    ($entry.value | has("resolved") | not) and
-    ($entry.value | has("integrity") | not) and
-    ($owner | trusted_registry_package) and
-    ($owner.bundleDependencies | type == "array") and
-    ($owner.bundleDependencies | index($dependency_name) != null);
+    (
+      ($path_parts | length) > 1 and
+      ($entry.value | type == "object") and
+      $entry.value.inBundle == true and
+      ($entry.value.version | type == "string") and
+      ($entry.value | has("resolved") | not) and
+      ($entry.value | has("integrity") | not) and
+      ($owner | trusted_registry_package) and
+      ($owner.bundleDependencies | type == "array") and
+      ($owner.bundleDependencies | index($dependency_name) != null)
+    );
 
   type == "object" and
   .lockfileVersion == 3 and
